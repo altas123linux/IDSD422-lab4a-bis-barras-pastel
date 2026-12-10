@@ -83,6 +83,43 @@ def tarea1_frecuencias(ventas):
     return freq_region, freq_sucursal, region_de
 
 
+def tarea2_barras_dias(freq_region, freq_sucursal):
+    """Tarea 2: barras de días por región (vertical) y por sucursal (horizontal)."""
+    print("\n=== Tarea 2: barras de días ===")
+    # Región: 2 categorías, barras verticales ordenadas de mayor a menor
+    datos = freq_region["dias"].sort_values(ascending=False)
+    fig, ax = plt.subplots(figsize=(6, 3.6))
+    barras = ax.bar(datos.index, datos.values, color=[COLOR_REGION[r] for r in datos.index], width=0.55)
+    ax.bar_label(barras, labels=[f"{v} días" for v in datos.values], padding=3)
+    ax.set_title(f"Días de venta registrados por región ({PERIODO})")
+    ax.set_xlabel("Región")
+    ax.set_ylabel("Días registrados")
+    ax.set_ylim(0, datos.max() * 1.15)  # escala desde cero
+    guardar(fig, "barras_dias_region")
+
+    # Sucursal: nombres largos -> barras horizontales; ordenadas por días
+    datos = freq_sucursal.sort_values(["dias", "region"], ascending=[True, True])
+    fig, ax = plt.subplots(figsize=(6, 3.6))
+    barras = ax.barh(datos.index, datos["dias"], color=datos["region"].map(COLOR_REGION), height=0.6)
+    ax.bar_label(barras, padding=3)
+    ax.set_title(f"Días de venta registrados por sucursal ({PERIODO})")
+    ax.set_xlabel("Días registrados")
+    ax.set_xlim(0, 65)  # escala desde cero
+    leyenda_regiones(ax, fuera=True)
+    guardar(fig, "barras_dias_sucursal")
+
+
+def leyenda_regiones(ax, fuera=False):
+    """Leyenda de color por región, común a los gráficos por sucursal."""
+    from matplotlib.patches import Patch
+    manijas = [Patch(color=c, label=r) for r, c in COLOR_REGION.items()]
+    if fuera:  # cuando las barras llenan el eje, la leyenda va a la derecha
+        ax.legend(handles=manijas, title="Región", frameon=False,
+                  loc="center left", bbox_to_anchor=(1.01, 0.5))
+    else:
+        ax.legend(handles=manijas, title="Región", frameon=False, loc="lower right")
+
+
 def main():
     # Carga de datos: 280 filas = 5 sucursales x 56 días
     ventas = pd.read_csv("data/ventas_diarias.csv", parse_dates=["fecha"])
@@ -90,6 +127,7 @@ def main():
     print("Sucursales:", ventas["sucursal"].nunique(), "| Días por sucursal:",
           ventas.groupby("sucursal")["fecha"].nunique().unique())
     freq_region, freq_sucursal, region_de = tarea1_frecuencias(ventas)
+    tarea2_barras_dias(freq_region, freq_sucursal)
 
     print(f"\nListo: revisa los gráficos en {SALIDA}/")
 
