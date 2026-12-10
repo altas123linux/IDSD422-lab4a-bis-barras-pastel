@@ -153,6 +153,30 @@ def tarea3_volumen(ventas, region_de):
     return vol_region, vol_sucursal
 
 
+def tarea4_comparacion(freq_region, vol_region):
+    """Tarea 4: tabla días vs. dólares y venta media por día."""
+    print("\n=== Tarea 4: días vs. volumen por región ===")
+    comp = pd.DataFrame({
+        "dias": freq_region["dias"],
+        "pct_dias": 100 * freq_region["frec_relativa"],
+    })
+    comp["ventas_usd"] = vol_region
+    comp["pct_volumen"] = 100 * comp["ventas_usd"] / comp["ventas_usd"].sum()
+    comp["venta_media_dia"] = comp["ventas_usd"] / comp["dias"]
+    total = pd.DataFrame({
+        "dias": [comp["dias"].sum()], "pct_dias": [100.0],
+        "ventas_usd": [comp["ventas_usd"].sum()], "pct_volumen": [100.0],
+        "venta_media_dia": [comp["ventas_usd"].sum() / comp["dias"].sum()],
+    }, index=["Total"])
+    comp = pd.concat([comp, total])
+    print(comp.round(1))
+
+    mas_dias = freq_region["dias"].idxmax()
+    mejor_dia = comp.drop("Total")["venta_media_dia"].idxmax()
+    print(f"Más días: {mas_dias} | Mayor venta por día: {mejor_dia}")
+    return comp
+
+
 def main():
     # Carga de datos: 280 filas = 5 sucursales x 56 días
     ventas = pd.read_csv("data/ventas_diarias.csv", parse_dates=["fecha"])
@@ -162,6 +186,7 @@ def main():
     freq_region, freq_sucursal, region_de = tarea1_frecuencias(ventas)
     tarea2_barras_dias(freq_region, freq_sucursal)
     vol_region, vol_sucursal = tarea3_volumen(ventas, region_de)
+    tarea4_comparacion(freq_region, vol_region)
 
     print(f"\nListo: revisa los gráficos en {SALIDA}/")
 
