@@ -194,6 +194,31 @@ def tarea5_pastel_region(freq_region):
     guardar(fig, "pastel_dias_region")
 
 
+def tarea6_pastel_sucursal(vol_sucursal, region_de):
+    """Tarea 6: pastel de participación en ventas por sucursal (5 categorías)."""
+    print("\n=== Tarea 6: pastel de sucursal (base: dólares) ===")
+    datos = vol_sucursal.sort_values(ascending=False)
+    # tonos de la región: oscuro para la mayor, más claro para las siguientes
+    tonos = {"Costa": ["#c0792b", "#e0a868"], "Sierra": ["#205080", "#4f7fb0", "#8fb0d3"]}
+    usados = {"Costa": 0, "Sierra": 0}
+    colores = []
+    for suc in datos.index:
+        reg = region_de[suc]
+        colores.append(tonos[reg][usados[reg]])
+        usados[reg] += 1
+    fig, ax = plt.subplots(figsize=(5.2, 4.2))
+    ax.pie(datos.values, labels=datos.index, colors=colores,
+           autopct=lambda p: f"{p:.1f} %", startangle=90, counterclock=False,
+           pctdistance=0.72, wedgeprops={"edgecolor": "white", "linewidth": 1.5})
+    ax.set_title("Participación en ventas por sucursal\n(base: USD 514,576)")
+    ax.axis("equal")
+    guardar(fig, "pastel_volumen_sucursal")
+
+    part = 100 * datos / datos.sum()
+    print(part.round(1))
+    print(f"Diferencia entre 2.ª y 3.ª porción: {part.iloc[1] - part.iloc[2]:.1f} puntos")
+
+
 def main():
     # Carga de datos: 280 filas = 5 sucursales x 56 días
     ventas = pd.read_csv("data/ventas_diarias.csv", parse_dates=["fecha"])
@@ -205,6 +230,7 @@ def main():
     vol_region, vol_sucursal = tarea3_volumen(ventas, region_de)
     tarea4_comparacion(freq_region, vol_region)
     tarea5_pastel_region(freq_region)
+    tarea6_pastel_sucursal(vol_sucursal, region_de)
 
     print(f"\nListo: revisa los gráficos en {SALIDA}/")
 
