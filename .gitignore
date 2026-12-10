@@ -10,5 +10,3 @@ __pycache__/
 .Rhistory
 .RData
 
-# Salidas generadas por los scripts
-figuras/
