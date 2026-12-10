@@ -120,6 +120,39 @@ def leyenda_regiones(ax, fuera=False):
         ax.legend(handles=manijas, title="Región", frameon=False, loc="lower right")
 
 
+def tarea3_volumen(ventas, region_de):
+    """Tarea 3: ventas totales (USD) por región y por sucursal, con barras ordenadas."""
+    print("\n=== Tarea 3: volumen de ventas (base: dólares) ===")
+    vol_region = ventas.groupby("region")["ventas"].sum().sort_values(ascending=False)
+    vol_sucursal = ventas.groupby("sucursal")["ventas"].sum().sort_values(ascending=False)
+    print(vol_region)
+    print(vol_sucursal)
+
+    fig, ax = plt.subplots(figsize=(6, 3.6))
+    barras = ax.bar(vol_region.index, vol_region.values,
+                    color=[COLOR_REGION[r] for r in vol_region.index], width=0.55)
+    ax.bar_label(barras, labels=[f"USD {v:,.0f}" for v in vol_region.values], padding=3)
+    ax.set_title(f"Ventas totales por región ({PERIODO})")
+    ax.set_xlabel("Región")
+    ax.set_ylabel("Ventas (USD)")
+    ax.set_ylim(0, vol_region.max() * 1.15)
+    ax.yaxis.set_major_formatter(FMT_MILES)
+    guardar(fig, "barras_volumen_region")
+
+    # Horizontales y ordenadas: la sucursal que más vende queda arriba
+    datos = vol_sucursal.sort_values(ascending=True)
+    fig, ax = plt.subplots(figsize=(6, 3.6))
+    barras = ax.barh(datos.index, datos.values, color=datos.index.map(region_de).map(COLOR_REGION), height=0.6)
+    ax.bar_label(barras, labels=[f"{v:,.0f}" for v in datos.values], padding=3)
+    ax.set_title(f"Ventas totales por sucursal ({PERIODO})")
+    ax.set_xlabel("Ventas (USD)")
+    ax.set_xlim(0, datos.max() * 1.18)
+    ax.xaxis.set_major_formatter(FMT_MILES)
+    leyenda_regiones(ax)
+    guardar(fig, "barras_volumen_sucursal")
+    return vol_region, vol_sucursal
+
+
 def main():
     # Carga de datos: 280 filas = 5 sucursales x 56 días
     ventas = pd.read_csv("data/ventas_diarias.csv", parse_dates=["fecha"])
@@ -128,6 +161,7 @@ def main():
           ventas.groupby("sucursal")["fecha"].nunique().unique())
     freq_region, freq_sucursal, region_de = tarea1_frecuencias(ventas)
     tarea2_barras_dias(freq_region, freq_sucursal)
+    vol_region, vol_sucursal = tarea3_volumen(ventas, region_de)
 
     print(f"\nListo: revisa los gráficos en {SALIDA}/")
 
