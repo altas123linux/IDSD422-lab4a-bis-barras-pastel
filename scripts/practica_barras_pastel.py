@@ -177,6 +177,23 @@ def tarea4_comparacion(freq_region, vol_region):
     return comp
 
 
+def tarea5_pastel_region(freq_region):
+    """Tarea 5: pastel de días por región (2 categorías: el pastel es aceptable)."""
+    print("\n=== Tarea 5: pastel de región (base: días) ===")
+    datos = freq_region["dias"]
+    fig, ax = plt.subplots(figsize=(4.8, 4))
+    _, _, porcentajes = ax.pie(
+        datos.values, labels=datos.index, colors=[COLOR_REGION[r] for r in datos.index],
+        autopct=lambda p: f"{p:.1f} %", startangle=90, counterclock=False,
+        wedgeprops={"edgecolor": "white", "linewidth": 1.5})
+    for texto in porcentajes:  # porcentajes en blanco sobre cada porción
+        texto.set_color("white")
+        texto.set_fontweight("bold")
+    ax.set_title("Proporción de días registrados por región\n(base: 280 días)")
+    ax.axis("equal")
+    guardar(fig, "pastel_dias_region")
+
+
 def main():
     # Carga de datos: 280 filas = 5 sucursales x 56 días
     ventas = pd.read_csv("data/ventas_diarias.csv", parse_dates=["fecha"])
@@ -187,6 +204,7 @@ def main():
     tarea2_barras_dias(freq_region, freq_sucursal)
     vol_region, vol_sucursal = tarea3_volumen(ventas, region_de)
     tarea4_comparacion(freq_region, vol_region)
+    tarea5_pastel_region(freq_region)
 
     print(f"\nListo: revisa los gráficos en {SALIDA}/")
 
